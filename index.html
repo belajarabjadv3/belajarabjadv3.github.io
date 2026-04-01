@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Interaktif Membaca</title>
+    <!-- Menggunakan Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Google: Nunito (Sangat ramah anak dan disleksia karena bentuknya bulat & jelas) -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background-color: #F8FAFC; 
+            font-family: 'Nunito', sans-serif;
+            /* Pola background titik-titik lembut */
+            background-image: radial-gradient(#E2E8F0 2px, transparent 2px);
+            background-size: 30px 30px;
+        }
+        
+        .dyslexia-text {
+            letter-spacing: 0.08em;
+            word-spacing: 0.15em;
+        }
+
+        /* Menyembunyikan elemen secara mutlak */
+        .hidden-screen {
+            display: none !important;
+        }
+
+        /* --- UI TOMBOL PLAYFUL (Gaya Kahoot/Blooket) --- */
+        .btn-playful {
+            transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            transform: translateY(0);
+        }
+        .btn-playful:active {
+            transform: translateY(6px);
+            /* Menghilangkan bayangan bawah saat ditekan */
+            box-shadow: 0 0px 0 0 transparent !important;
+        }
+
+        /* Animasi Mengapung */
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(3deg); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Scrollbar Khusus yang Lucu */
+        .custom-scrollbar::-webkit-scrollbar { height: 12px; width: 12px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 20px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 20px; border: 3px solid #F1F5F9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748B; }
+
+        /* Container mirip Tablet */
+        .tablet-container {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), inset 0 0 0 12px #ffffff, inset 0 0 0 14px #E2E8F0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8">
+
+    <!-- Container Utama Aplikasi (Tablet Mode) -->
+    <div id="app-container" class="w-full max-w-3xl bg-white rounded-[3rem] overflow-hidden tablet-container relative transition-all duration-300">
+        
+        <!-- Ornamen Latar Belakang -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+            <div class="absolute -top-20 -left-20 w-64 h-64 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70"></div>
+            <div class="absolute -bottom-20 -right-20 w-72 h-72 bg-pink-100 rounded-full mix-blend-multiply filter blur-3xl opacity-70"></div>
+        </div>
+
+        <!-- LAYAR 1: HALAMAN DEPAN (BERANDA) -->
+        <div id="screen-home" class="p-8 text-center flex flex-col items-center justify-center min-h-[550px] relative z-10">
+            <div class="text-8xl mb-6 animate-float drop-shadow-xl">🦉📚</div>
+            
+            <div class="inline-block bg-yellow-300 text-yellow-900 font-bold px-6 py-2 rounded-full mb-4 text-sm tracking-widest uppercase border-b-4 border-yellow-500 transform -rotate-2">
+                Belajar Seru & Mudah
+            </div>
+
+            <h1 class="text-5xl md:text-6xl font-black text-slate-800 mb-8 dyslexia-text uppercase drop-shadow-sm leading-tight">
+                Ayo <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-purple-500">Membaca!</span>
+            </h1>
+            
+            <button onclick="navigasi('screen-menu')" class="bg-green-400 text-white text-3xl font-black py-5 px-14 rounded-full shadow-[0_8px_0_0_#16a34a] btn-playful dyslexia-text flex items-center gap-4 mt-4 hover:bg-green-300 border-2 border-green-500">
+                <span>Mulai Main</span>
+                <span class="text-4xl bg-white/20 rounded-full p-1">▶️</span>
+            </button>
+        </div>
+
+        <!-- LAYAR 2: MENU UTAMA -->
+        <div id="screen-menu" class="hidden-screen p-6 md:p-10 min-h-[550px] flex flex-col relative z-10">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-10">
+                <button onclick="navigasi('screen-home')" class="bg-white text-slate-600 py-3 px-6 rounded-2xl font-black text-lg flex items-center gap-2 shadow-[0_5px_0_0_#cbd5e1] btn-playful border-2 border-slate-200 hover:bg-slate-50">
+                    ⬅️<span class="hidden sm:inline"> Kembali</span>
+                </button>
+                <h2 class="text-3xl font-black text-slate-700 dyslexia-text uppercase bg-white px-8 py-3 rounded-3xl shadow-sm border-2 border-slate-100">
+                    Pilih Menu
+                </h2>
+                <div class="w-16 md:w-32"></div> <!-- Spacer -->
+            </div>
+
+            <!-- Kartu Menu -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 flex-grow items-center">
+                <!-- Menu Mengenal Huruf -->
+                <button onclick="bukaPelajaranHuruf()" class="bg-gradient-to-b from-pink-300 to-pink-400 rounded-[2.5rem] p-10 flex flex-col items-center justify-center btn-playful shadow-[0_10px_0_0_#be185d] border-4 border-pink-200 group h-full">
+                    <div class="text-8xl mb-6 transform transition-transform group-hover:scale-110 group-hover:rotate-6 drop-shadow-xl">🔤</div>
+                    <h3 class="text-3xl font-black text-white dyslexia-text uppercase drop-shadow-md">Huruf</h3>
+                    <div class="bg-white/30 text-white mt-4 font-bold px-6 py-2 rounded-full backdrop-blur-sm text-lg">A sampai Z</div>
+                </button>
+
+                <!-- Menu Membaca Suku Kata -->
+                <button onclick="bukaSukuKata()" class="bg-gradient-to-b from-sky-300 to-sky-400 rounded-[2.5rem] p-10 flex flex-col items-center justify-center btn-playful shadow-[0_10px_0_0_#0284c7] border-4 border-sky-200 group h-full">
+                    <div class="text-8xl mb-6 transform transition-transform group-hover:scale-110 group-hover:-rotate-6 drop-shadow-xl">📖</div>
+                    <h3 class="text-3xl font-black text-white dyslexia-text uppercase drop-shadow-md">Suku Kata</h3>
+                    <div class="bg-white/30 text-white mt-4 font-bold px-6 py-2 rounded-full backdrop-blur-sm text-lg">Ba, Bi, Bu...</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- LAYAR 3: MENGENAL HURUF -->
+        <div id="screen-huruf" class="hidden-screen p-6 md:p-8 min-h-[550px] flex flex-col relative z-10 bg-slate-50/50">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-8">
+                <button onclick="navigasi('screen-menu')" class="bg-white text-slate-600 w-14 h-14 md:w-auto md:px-6 rounded-2xl font-black flex items-center justify-center gap-2 shadow-[0_5px_0_0_#cbd5e1] btn-playful border-2 border-slate-200">
+                    <span class="text-2xl">⬅️</span>
+                </button>
+                <div class="bg-pink-400 text-white font-black px-6 py-3 rounded-2xl text-xl shadow-[0_5px_0_0_#be185d] border-2 border-pink-300 uppercase tracking-widest flex items-center gap-3">
+                    Huruf
+                </div>
+                <button onclick="ucapkanTeks('Tekan hurufnya untuk mendengar suaranya')" class="bg-yellow-400 text-yellow-900 w-14 h-14 rounded-2xl font-black flex items-center justify-center text-2xl shadow-[0_5px_0_0_#ca8a04] btn-playful border-2 border-yellow-300 hover:bg-yellow-300">
+                    🔊
+                </button>
+            </div>
+
+            <!-- Grid Huruf -->
+            <div id="grid-huruf" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-4 md:gap-5 overflow-y-auto max-h-[400px] p-4 custom-scrollbar bg-white rounded-3xl shadow-inner border-4 border-slate-100">
+                <!-- Huruf di-generate via JS -->
+            </div>
+        </div>
+
+        <!-- LAYAR 4: SUKU KATA -->
+        <div id="screen-sukukata" class="hidden-screen p-6 md:p-8 min-h-[550px] flex flex-col relative z-10 bg-slate-50/50">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-6">
+                <button onclick="navigasi('screen-menu')" class="bg-white text-slate-600 w-14 h-14 md:w-auto md:px-6 rounded-2xl font-black flex items-center justify-center gap-2 shadow-[0_5px_0_0_#cbd5e1] btn-playful border-2 border-slate-200">
+                    <span class="text-2xl">⬅️</span>
+                </button>
+                <div class="bg-sky-400 text-white font-black px-6 py-3 rounded-2xl text-xl shadow-[0_5px_0_0_#0284c7] border-2 border-sky-300 uppercase tracking-widest">
+                    Suku Kata
+                </div>
+                <button onclick="ucapkanTeks('Pilih huruf di atas, lalu tekan kotak untuk membaca')" class="bg-yellow-400 text-yellow-900 w-14 h-14 rounded-2xl font-black flex items-center justify-center text-2xl shadow-[0_5px_0_0_#ca8a04] btn-playful border-2 border-yellow-300 hover:bg-yellow-300">
+                    🔊
+                </button>
+            </div>
+
+            <!-- Kontrol Pilihan Konsonan (Horizontal Scroll) -->
+            <div class="bg-white p-3 rounded-3xl shadow-sm border-2 border-slate-200 mb-6">
+                <p class="text-center text-slate-400 font-bold text-sm mb-2 uppercase tracking-wider">Pilih Awalan</p>
+                <div class="flex gap-3 overflow-x-auto pb-3 pt-1 custom-scrollbar px-2" id="pilih-konsonan">
+                    <!-- Tombol konsonan di-generate via JS -->
+                </div>
+            </div>
+
+            <!-- Grid Suku Kata -->
+            <div id="grid-sukukata" class="grid grid-cols-1 sm:grid-cols-2 gap-6 p-2 overflow-y-auto custom-scrollbar">
+                <!-- Suku kata di-generate via JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Script Logika Aplikasi -->
+    <script>
+        const alfabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+        const hurufVokal = ["A", "I", "U", "E", "O"];
+        const hurufKonsonan = ["B", "C", "D", "F", "G", "H", "J", "K", "L", "M", "N", "P", "R", "S", "T", "Y", "Z"];
+        
+        // Tema Warna Modern yang lebih kuat untuk efek blok mainan
+        const temaWarna = [
+            { bg: 'bg-rose-400', shadow: 'shadow-[0_6px_0_0_#e11d48]', border: 'border-rose-300', text: 'text-white' },
+            { bg: 'bg-amber-400', shadow: 'shadow-[0_6px_0_0_#d97706]', border: 'border-amber-300', text: 'text-amber-900' },
+            { bg: 'bg-emerald-400', shadow: 'shadow-[0_6px_0_0_#059669]', border: 'border-emerald-300', text: 'text-white' },
+            { bg: 'bg-sky-400', shadow: 'shadow-[0_6px_0_0_#0284c7]', border: 'border-sky-300', text: 'text-white' },
+            { bg: 'bg-violet-400', shadow: 'shadow-[0_6px_0_0_#7c3aed]', border: 'border-violet-300', text: 'text-white' },
+            { bg: 'bg-fuchsia-400', shadow: 'shadow-[0_6px_0_0_#c026d3]', border: 'border-fuchsia-300', text: 'text-white' }
+        ];
+
+        // --- SISTEM SUARA (TEXT TO SPEECH) ---
+        let suaraIndonesia = null;
+
+        // Mencari suara yang paling sesuai di sistem perangkat
+        function siapkanSuara() {
+            const pilihanSuara = window.speechSynthesis.getVoices();
+            if (pilihanSuara.length === 0) return;
+            
+            // Filter semua suara bahasa Indonesia
+            const suaraId = pilihanSuara.filter(suara => 
+                suara.lang === 'id-ID' || suara.lang === 'id_ID' || suara.lang.toLowerCase().includes('indonesia')
+            );
+            
+            if (suaraId.length > 0) {
+                // 1. Prioritaskan suara perempuan yang tegas (contoh: Microsoft Gadis, Female, Google)
+                suaraIndonesia = suaraId.find(suara => 
+                    suara.name.includes('Gadis') || 
+                    suara.name.includes('Female') || 
+                    suara.name.toLowerCase().includes('perempuan') || 
+                    suara.name.toLowerCase().includes('wanita')
+                );
+                
+                // 2. Jika tidak ada yang spesifik perempuan, coba cari dari Google
+                if (!suaraIndonesia) {
+                    suaraIndonesia = suaraId.find(suara => suara.name.toLowerCase().includes('google'));
+                }
+                
+                // 3. Fallback, ambil yang pertama ada
+                if (!suaraIndonesia) {
+                    suaraIndonesia = suaraId[0];
+                }
+            } else {
+                // Fallback ekstra: cari suara wanita umum kalau bahasa indonesia tidak terdeteksi oleh browser dengan benar
+                suaraIndonesia = pilihanSuara.find(suara => suara.name.includes('Female') || suara.name.includes('Zira') || suara.name.includes('Google'));
+            }
+        }
+
+        // Web Speech API memuat suara secara asynchronous (butuh waktu)
+        if (window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = siapkanSuara;
+        }
+
+        // Fungsi Text-to-Speech
+        function ucapkanTeks(teks, lambat = true) {
+            // Batalkan antrean suara sebelumnya agar tidak bertumpuk
+            window.speechSynthesis.cancel();
+            
+            // Tunda sedikit (setTimeout) agar fungsi cancel() selesai diproses browser sepenuhnya.
+            // Ini adalah solusi (workaround) perbaikan untuk bug Chrome/Edge dimana suara bisa tiba-tiba hilang/macet.
+            setTimeout(() => {
+                // Ubah ke huruf kecil untuk memaksa mesin membaca secara utuh, bukan ejaan singkatan
+                let teksDiucapkan = teks.toLowerCase();
+
+                const ucapan = new SpeechSynthesisUtterance(teksDiucapkan);
+                
+                ucapan.lang = 'id-ID'; 
+                
+                // Jika objek suara belum ada karena masalah timing internet/browser lambat, coba inisialisasi paksa
+                if (!suaraIndonesia) siapkanSuara();
+                
+                if (suaraIndonesia) {
+                    ucapan.voice = suaraIndonesia;
+                }
+
+                // Pengaturan Vokal:
+                // Pitch (1.25) -> Membuat karakter suara lebih tinggi seperti tipikal suara perempuan
+                // Rate (0.8 - 0.95) -> Menjaga pengucapan tidak terlalu cepat dan artikulasinya jelas (Tegas)
+                ucapan.pitch = 1.25; 
+                ucapan.rate = lambat ? 0.8 : 0.95; 
+                
+                // Efek UI saat bersuara
+                const app = document.getElementById('app-container');
+                
+                ucapan.onstart = () => {
+                    app.classList.add('scale-[1.01]', 'shadow-2xl');
+                };
+                
+                ucapan.onend = () => {
+                    app.classList.remove('scale-[1.01]', 'shadow-2xl');
+                };
+                
+                ucapan.onerror = (e) => {
+                    console.error("Kesalahan SpeechSynthesis: ", e);
+                    app.classList.remove('scale-[1.01]', 'shadow-2xl');
+                };
+
+                window.speechSynthesis.speak(ucapan);
+            }, 50); // Jeda 50ms sangat cukup bagi sistem untuk membersihkan cache suara
+        }
+
+        function navigasi(idLayarTujuan) {
+            document.querySelectorAll('div[id^="screen-"]').forEach(screen => {
+                screen.classList.add('hidden-screen');
+            });
+            document.getElementById(idLayarTujuan).classList.remove('hidden-screen');
+            window.speechSynthesis.cancel();
+        }
+
+        // --- Fitur Mengenal Huruf ---
+        function bukaPelajaranHuruf() {
+            navigasi('screen-huruf');
+            ucapkanTeks("Mari belajar huruf!");
+            
+            const grid = document.getElementById('grid-huruf');
+            grid.innerHTML = ''; 
+
+            alfabet.forEach((huruf, index) => {
+                const tema = temaWarna[index % temaWarna.length];
+                const btn = document.createElement('button');
+                
+                // Styling tombol huruf menjadi kotak proporsional (aspect-square)
+                btn.className = `${tema.bg} ${tema.shadow} ${tema.border} ${tema.text} border-2 text-4xl md:text-5xl font-black rounded-2xl btn-playful aspect-square flex items-center justify-center`;
+                btn.innerText = huruf;
+                
+                btn.onclick = () => ucapkanTeks(huruf);
+                grid.appendChild(btn);
+            });
+        }
+
+        // --- Fitur Suku Kata ---
+        let konsonanAktif = 'B'; // Menyimpan state konsonan yang sedang dipilih
+
+        function bukaSukuKata() {
+            navigasi('screen-sukukata');
+            ucapkanTeks("Mari membaca suku kata.");
+            renderTombolKonsonan();
+            tampilkanSukuKata('B'); // Default awal
+        }
+
+        function renderTombolKonsonan() {
+            const container = document.getElementById('pilih-konsonan');
+            container.innerHTML = '';
+
+            hurufKonsonan.forEach((konsonan) => {
+                const isAktif = konsonan === konsonanAktif;
+                const btn = document.createElement('button');
+                
+                if (isAktif) {
+                    btn.className = `min-w-[60px] h-[60px] bg-sky-500 text-white shadow-[0_4px_0_0_#0284c7] font-black text-2xl rounded-2xl flex-shrink-0 border-2 border-sky-400 transform scale-110 mx-1 transition-all`;
+                } else {
+                    btn.className = `min-w-[60px] h-[60px] bg-slate-100 text-slate-500 shadow-[0_4px_0_0_#cbd5e1] font-black text-2xl rounded-2xl flex-shrink-0 border-2 border-slate-200 hover:bg-slate-200 btn-playful transition-all`;
+                }
+                
+                btn.innerText = konsonan;
+                btn.onclick = () => {
+                    konsonanAktif = konsonan;
+                    renderTombolKonsonan(); // Re-render untuk update warna tombol aktif
+                    tampilkanSukuKata(konsonan);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function tampilkanSukuKata(konsonan) {
+            const grid = document.getElementById('grid-sukukata');
+            grid.innerHTML = '';
+            
+            ucapkanTeks("Huruf " + konsonan, false);
+
+            hurufVokal.forEach((vokal, index) => {
+                const sukuKata = konsonan + vokal; 
+                const tema = temaWarna[index % temaWarna.length];
+                
+                const btn = document.createElement('button');
+                btn.className = `${tema.bg} ${tema.shadow} ${tema.border} ${tema.text} border-2 text-5xl md:text-6xl font-black p-6 rounded-3xl btn-playful flex justify-between items-center tracking-widest w-full`;
+                
+                btn.innerHTML = `
+                    <span class="ml-4 drop-shadow-md">${sukuKata}</span>
+                    <span class="text-3xl bg-white/30 p-4 rounded-full shadow-inner border-2 border-white/20">🔊</span>
+                `;
+                
+                btn.onclick = () => ucapkanTeks(sukuKata);
+                grid.appendChild(btn);
+            });
+        }
+
+        // Inisialisasi
+        window.onload = () => {
+            if (!('speechSynthesis' in window)) {
+                alert("Maaf, browser ini tidak mendukung suara.");
+            } else {
+                siapkanSuara(); // Panggil sekali saat dimuat
+            }
+        };
+    </script>
+</body>
+</html>
